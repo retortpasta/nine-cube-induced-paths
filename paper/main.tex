@@ -1,0 +1,161 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=26mm,right=26mm,top=24mm,bottom=24mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,unicode-math,booktabs,longtable,array,calc}
+\usepackage{fancyhdr,xcolor,parskip,etoolbox,enumitem,titlesec,fancyvrb}
+\usepackage{hyperref,bookmark}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont[Scale=0.88]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\definecolor{navy}{HTML}{163952}
+\definecolor{accent}{HTML}{026D71}
+\definecolor{ink}{HTML}{172A3A}
+\definecolor{faint}{HTML}{607888}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,pdfauthor={Yusuke Saito},pdftitle={An upper bound for snakes in the nine-cube}}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\currentid}{INDUCED PATHS}
+\fancyhead[L]{\sffamily\footnotesize\color{faint} DISCRETE MATHEMATICS \enspace / \enspace RESEARCH NOTE}
+\fancyhead[R]{\sffamily\footnotesize\color{accent}\currentid}
+\fancyfoot[L]{\sffamily\footnotesize\color{faint} YUSUKE SAITO \enspace / \enspace 11 DECEMBER 2026}
+\fancyfoot[R]{\sffamily\footnotesize\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent}\leaders\hrule height \headrulewidth\hfill}}
+\setlist{leftmargin=1.6em,itemsep=2pt,topsep=4pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}}
+\setcounter{secnumdepth}{-1}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{navy}}{}{0pt}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 2pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{7pt}{2pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\renewcommand{\arraystretch}{1.12}
+\AtBeginEnvironment{longtable}{\small}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{fontsize=\small}
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\widowpenalty=9000\clubpenalty=9000
+\raggedbottom
+\usepackage{graphicx}
+\setlength{\emergencystretch}{4em}
+\begin{document}\color{ink}
+\begin{center}
+{\LARGE\bfseries\color{navy} An upper bound for snakes in the nine-cube}\par\vspace{1mm}
+{\large Yusuke Saito}\par
+{\small\sffamily\color{faint} 11 December 2026 \quad / \quad AI-assisted with OpenAI Codex \quad / \quad Unrefereed}
+\end{center}
+\textbf{Theorem.} An induced path in the nine-dimensional binary cube has at most \textbf{245 edges}. Together with the published 191-edge construction this gives \(191\le s(9)\le245\). The public certificate dated 10 December 2026 gives an upper bound of 247 edges. Our five-face proof below first excludes 248 vertices. The \href{https://github.com/retortpasta/nine-cube-induced-paths/blob/main/three_point/README.md}{three-point proof} then excludes 247 vertices, using 20,205 possible five-face profiles and 73 integer multipliers. \href{https://leapsinbounds.org/constants/snake-in-the-box-9/}{Record and references} · \href{https://arxiv.org/abs/2607.15270}{191-edge construction}.
+
+\subsection{Reducing the question to one size}
+
+The vertices of \(Q_n\) are the length-\(n\) binary words. Two words are adjacent when one bit differs. A snake is a simple path whose vertex set induces precisely its path edges. Every consecutive segment of a snake is another snake. For the first bound we rule out a snake on \(m=248\) vertices, since a longer snake would have a consecutive segment of this size. In this first proof \(S\) denotes such a hypothetical vertex set and \(n=9\).
+
+We use three families of nonnegative integer variables. Let \(y_i\) count vertices outside \(S\) with exactly \(i\) neighbors in \(S\). Let \(D_d\) count \textbf{ordered} pairs of vertices of \(S\) at Hamming distance \(d\). Finally let \(x_p\) count five-dimensional coordinate faces for which the intersection with \(S\) has profile \(p\) as defined below. We give an integer linear combination of valid equalities and inequalities with nonnegative coefficients on every variable and negative right side.
+
+\subsection{The exterior and distance equations}
+
+The possible exterior degrees are \(0,\ldots,8\). If an exterior vertex \(v\) had all nine neighbors in \(S\), any selected vertex at distance two from \(v\) would already have two neighbors in the first shell. Hence it could have no further selected neighbors. The selected component containing a neighbor of \(v\) could not leave the first two shells, which together contain just \(9+36=45\) vertices. This contradicts connectedness and \(m=248\).
+
+Vertex counts, edges between the two sets and ordered pairs give \[
+\sum_i y_i=512-m,\qquad \sum_i i y_i=7m+2,\qquad
+\sum_d D_d=m^2,\quad D_0=m,\quad D_1=2(m-1).
+\] The two parity classes in \(S\) have equal size, so \(\sum_d(-1)^d D_d=0\).
+
+We use one prior combinatorial inequality. In dimension 9, when \(m>28\), the sharp C3 bound reads \[
+10y_8+4y_7-y_6\le2m+96. \tag{1}
+\] The source proves the more general bound for open snakes in dimension at least nine. Its variables count exterior vertices by their number of neighbors in the snake, and its cardinality parameter counts vertices. See the theorem named snake\_c3\_sharp in the \href{https://github.com/daniel-munro/leaps-in-bounds/blob/bdd11ce0bd2181a7ffc3a79293c980c53c108b56/formal/LeapsInBounds/Proofs/HypercubeF1Cuts.lean}{pinned proof}. Equation (1) is an input to our proof.
+
+For \(1\le j\le9\) set \[
+K_j(d)=\sum_{a=0}^j(-1)^a\binom da\binom{9-d}{j-a}.
+\] A binomial coefficient outside its natural range is zero. We have the Delsarte inequalities \(-\sum_d K_j(d)D_d\le0\). Indeed, for each set \(J\) of \(j\) coordinates, square \(\sum_{u\in S}(-1)^{\sum_{a\in J}u_a}\). The sum of these nonnegative squares over \(J\) equals \(\sum_d K_j(d)D_d\) after expanding by ordered pairs.
+
+\subsection{Profiles of five-dimensional faces}
+
+A coordinate five-face is obtained by freeing five coordinates and fixing the other four. There are \(16\binom95=2016\) faces. Within any such face the selected vertices form a disjoint union of paths, including isolated vertices. This follows by restricting an induced path to a subset of vertices.
+
+For a linear forest \(F\) in \(Q_5\) define the following 14 entries in order.
+
+\begin{itemize}
+\tightlist
+\item
+  \(p_t\) for \(0\le t\le3\) counts undirected contiguous subpaths of \(t\) edges. In particular \(p_0\) is the number of vertices. A component of \(h\) vertices contributes \(\max(0,h-t)\).
+\item
+  \(q_j\) for \(0\le j\le5\) counts unselected face vertices having \(j\) neighbors in \(F\) within the face.
+\item
+  \(r_d\) for \(2\le d\le5\) counts ordered pairs of vertices of \(F\) at Hamming distance \(d\).
+\end{itemize}
+
+Summing over profiles gives the face equations \[
+\begin{aligned}
+\sum_p x_p &=2016,\\
+\sum_p p_t x_p &=\binom{9-t}{5-t}(m-t),\\
+\sum_p q_j x_p &=\sum_{i=0}^8\binom ij\binom{9-i}{5-j}y_i,\\
+\sum_p r_d x_p &=\binom{9-d}{5-d}D_d.
+\end{aligned}
+\]
+
+To prove the second line, the axes used by any subpath of length at most three are distinct. Immediate repetition revisits a vertex. An axis sequence \(a,b,a\) makes the first and last vertices adjacent and creates a chord. Each subpath of \(t\) edges therefore belongs to \(\binom{9-t}{5-t}\) faces. For the third line, at an exterior vertex choose \(j\) of its \(i\) directions leading into \(S\) and \(5-j\) of the other \(9-i\) directions. For the last line the containing face must include every coordinate on which the pair differs.
+
+\subsection{Exhaustive enumeration and the integer contradiction}
+
+The program \href{https://github.com/retortpasta/nine-cube-induced-paths/blob/main/faces.cpp}{faces.cpp} considers two opposite \(Q_4\) halves of a five-face. It lists every four-cube subset of maximum degree at most two. In the first half it keeps one representative under coordinate translations and permutations, all of which extend to symmetries of \(Q_5\). In the other half it tries every eligible subset. A vertex of within-half degree two cannot occur at the same position as a selected vertex across the dividing coordinate. This condition is necessary and sufficient for the glued set to have maximum degree two. To remove cycles, the program traverses from every unvisited vertex of degree at most one. Any selected vertex left unvisited lies in a cycle component. The remaining cases give exactly \textbf{12,302 different profiles}. Families include the empty forest.
+
+\href{https://github.com/retortpasta/nine-cube-induced-paths/blob/main/weights.json}{weights.json} gives multipliers for the displayed equations and inequalities, with zero for any omitted name. For the equations containing \(q_j\) and \(r_d\), the global sum is moved to the left with a minus sign. All inequalities are written with their left side at most their right side. In particular the Delsarte left sides have a leading minus sign. The verifier checks the sign of every inequality multiplier. It applies these multipliers to all possible columns separately. The minimum coefficient for the \(y_i\), for the \(D_d\), and for the \(x_p\) is zero in each group. The resulting right side is \textbf{\(-19,863,252\)}. Every count on the left is nonnegative. This contradiction rules out 248 vertices and gives the intermediate upper bound of 246 edges.
+
+The integer weights were obtained by rounding a numerical linear programming dual and compensating in the count equations. Only the final integer inequalities are used in verification. The \href{https://github.com/retortpasta/nine-cube-induced-paths/blob/main/verify.py}{checker} uses Python integers and invokes a C++20 compiler. Run python3 -I -B verify.py from the repository. No numerical optimizer is needed. In development a second program enumerated unordered pairs of four-cube halves and rejected components by their edge count. The two implementations gave identical files of 12,302 profiles.
+
+\subsection{Lower bound and scope}
+
+The file \href{https://github.com/retortpasta/nine-cube-induced-paths/blob/main/record.txt}{record.txt} gives 191 coordinate flips starting from zero. It is the Orland et al.~construction in the \href{https://github.com/daniel-munro/leaps-in-bounds/blob/bdd11ce0bd2181a7ffc3a79293c980c53c108b56/certificates/snake-in-the-box/snake-in-the-box-9-lower-191.txt}{public certificate}. The checker reconstructs all 192 distinct vertices and checks the Hamming distance of every pair. The maximum within the interval remains open. Both upper bounds use the cited sharp C3 inequality. The \href{https://github.com/retortpasta/nine-cube-induced-paths/blob/main/three_point/certificate.json}{three-point certificate} gives the stronger upper bound of 245 edges.
+
+\subsection{Supplement. Three-point certificate for the 245-edge upper bound}
+
+\subsection{Statement and source data}
+
+Let \(s(9)\) count edges in a longest induced path of the binary nine-cube. We exclude 247 consecutive vertices of such a path by an integer certificate. Combined with the published 191-edge construction this gives \(191\le s(9)\le245\). The \href{https://github.com/retortpasta/nine-cube-induced-paths/blob/main/research.md}{two-point argument} introduces the five-face profiles, the exterior counts \(y_i\), and the ordered-pair counts \(D_a\). It also records the source of the earlier upper bound of 247 edges. This supplement adds counts of triples and positive semidefinite inequalities. A longer induced path always contains every shorter size as a consecutive segment. Throughout, assume \(m=247\) vertices.
+
+The only prior exterior-degree inequality used by the certificate is \[
+10y_8+4y_7-y_6\le2m+96 .
+\] This is the dimension-nine instance of \href{https://github.com/daniel-munro/leaps-in-bounds/blob/bdd11ce0bd2181a7ffc3a79293c980c53c108b56/formal/LeapsInBounds/Proofs/HypercubeF1Cuts.lean}{the pinned open-snake C3 theorem}. Its size hypothesis \(m>28\) holds. For odd \(m\), \(\sum_d(-1)^dD_d=1\). In the level-\(j\) Delsarte inequality, each character sum over \(S\) is an odd integer. Consequently its square is at least one and the sum over characters is at least \(\binom9j\).
+
+\subsection{Triple counts}
+
+For an ordered triple \((x,y,z)\) of selected vertices write \((a,i,j)=(d(x,y),d(x,z),d(y,z))\). The number \(T_{aij}\) of such ordered triples with these \emph{specified distances} is invariant under permutations of the three indices, by relabeling the vertices. Store one variable for each sorted triple of positive distances. With a zero distance the count is \(D_{\max(a,i,j)}\). Given \(x,y\) at distance \(a\), the number of possible third vertices in the entire cube is \[
+P_a(i,j)=\binom a{(a+i-j)/2}\binom{9-a}{(i+j-a)/2}.
+\] A nonintegral or out-of-range index makes the expression zero. This follows by choosing the changed coordinates among those on which \(x,y\) disagree and then among those on which they agree. It gives \(0\le T_{aij}\le P_a(i,j)D_a\) and \(\sum_{i,j}T_{aij}=mD_a\). A further restriction is \[
+0\le 2D_a-\sum_j T_{a,1,j}\le 2\binom9a .
+\] The inner sum for fixed \(x,y\) counts selected neighbors of \(x\). Deficit one occurs only when \(x\) is a path endpoint, and each of the two endpoints has at most \(\binom9a\) possible partners at distance \(a\).
+
+The span of three vertices uses exactly \(r=(a+i+j)/2\) directions, because each varying coordinate contributes two to the sum of their mutual distances. When \(r\le5\), summing face profiles recovers \(\binom{9-r}{5-r}T_{aij}\). For implementation the local count uses unordered triples whose sorted distances are \((a,i,j)\). To obtain the specified ordered count, multiply by 6 for three equal distances, by 2 for exactly two equal distances, and by 1 for three distinct distances.
+
+\subsection{Additional path counts inside a face}
+
+A pattern spanning \(1\le r\le5\) directions is contained in \(\binom{9-r}{5-r}\) five-faces. Count each occurrence within a face with weight \(210/\binom{9-r}{5-r}\). The respective weights are \(3,6,14,42,210\). Across all faces every global occurrence of such a pattern has total weight 210.
+
+For \(t=4,5\) count undirected path segments of length \(t\) with this weight. Their total is \(210(m-t)\). We also mark one end \(u\) of a \(t\)-edge segment and choose a selected vertex \(v\) with \(d(u,v)=d\), where \(1\le t\le3\), \(2\le d\) and \(d+t\le5\). The union spans at most five directions. Write \(W_{t,d}\) for its weighted total across all faces. For each ordered pair \(u,v\), at most two length-\(t\) segments start at \(u\). Exactly one of those is lost if \(u\) is within \(t-1\) edges of one of the two ends of the full path, as \(2t<m\). This gives \[
+0\le420D_d-W_{t,d}\le420t\binom9d .
+\] The selected vertex \(v\) may lie on the segment.
+
+\subsection{A positive semidefinite constraint with a short proof}
+
+Fix \(0\le k\le4\). Take \(k\) ordered, disjoint, ordered pairs of coordinate indices \((a_1,b_1),\ldots,(a_k,b_k)\). For a set of coordinates \(I\) write \[
+h(I)=\prod_{\ell=1}^k\big({\bf1}_{a_\ell\in I}-{\bf1}_{b_\ell\in I}\big).
+\] For each base vertex \(z\) and integer weights \(w_k,\ldots,w_{9-k}\) form the square of \[
+\sum_{i=k}^{9-k} w_i\sum_{x\in S:\ d(z,x)=i} h(z\mathbin{\triangle} x),
+\] identifying bit strings with sets of coordinates so that \(\triangle\) is symmetric difference. Sum over all \(k\) disjoint pairs and over \(z\) in either \(S\) or its complement. Divide by \(2^k\). Both results are nonnegative.
+
+Here is the coefficient in the expanded square. For \(I=z\triangle x\), \(J=z\triangle y\), put \(i=|I|\), \(j=|J|\), \(a=d(x,y)\), \(t=(i+j-a)/2\). To contribute to \(h(I)h(J)\), each coordinate pair must join the \(11\) and \(00\) cells in the two membership bits (positive), or join the \(10\) and \(01\) cells (negative). The order of the two coordinates contributes the same factor two per pair. With \((s)_h\) the falling factorial, the coefficient left after division is \[
+H_k(a,i,j)=\sum_{\ell=0}^k(-1)^{k-\ell}\binom k\ell
+(t)_\ell(9-i-j+t)_\ell(i-t)_{k-\ell}(j-t)_{k-\ell}.
+\] The matrix with entries \(\sum_a H_k(a,i,j)T_{aij}\) therefore has nonnegative quadratic form on every weight vector. The complement-base matrix has the same expression with \(P_a(i,j)D_a-T_{aij}\). These identities are the only semidefinite facts needed by the certificate.
+
+\subsection{Exact verification}
+
+The file \href{https://github.com/retortpasta/nine-cube-induced-paths/blob/main/three_point/certificate.json}{certificate.json} lists the row names and integer multipliers. For the square rows it stores \(k\), the base class, and the concrete integer vector \(w\). The \href{https://github.com/retortpasta/nine-cube-induced-paths/blob/main/three_point/model.py}{row generator} computes the coefficients of the negative square, so that every inequality has the form ``left side at most right side''. All inequality multipliers are checked to be nonnegative.
+
+The combined left side is bounded below using its minimum coefficient in each of four groups. The shell counts sum to \(512-m\), the distance counts sum to \(m^2\), and the face counts sum to 2016. The sum of the positive-distance triple variables with sorted indices is at most \(m^3\), because each equals a count of certain ordered triples and those classes are disjoint. For each group with a negative minimum coefficient we use that minimum times the corresponding upper bound on the sum. A group with all coefficients nonnegative contributes a lower bound of zero. All face columns are checked by exhaustive enumeration of linear forests in \(Q_5\).
+
+\href{https://github.com/retortpasta/nine-cube-induced-paths/blob/main/three_point/verify.py}{The verifier} checks these bounds using integer arithmetic. Numerical optimization was used to discover the rational inequalities and their multipliers. The computation of the contradiction uses the displayed rules and the published shell bounds.
+
+The minimum-coefficient bounds give a combined left side of at least \(-12{,}912{,}276{,}968{,}297{,}976\), while its combined right side equals \(-15{,}690{,}150{,}331{,}828{,}301\). These integer inequalities contradict each other.
+
+\end{document}

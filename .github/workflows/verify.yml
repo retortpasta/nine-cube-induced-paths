@@ -1,0 +1,46 @@
+name: Verify research note
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Replay the published checks
+        run: |
+          python3 -I -B verify.py
+          c++ -O3 -std=c++20 audit_faces.cpp -o /tmp/audit_faces
+          c++ -O3 -std=c++20 faces.cpp -o /tmp/faces
+          /tmp/faces > /tmp/faces.txt
+          /tmp/audit_faces > /tmp/independent.txt
+          cmp /tmp/faces.txt /tmp/independent.txt
+          cd three_point
+          c++ -std=c++20 -O3 faces.cpp -o /tmp/snake-three-faces
+          c++ -std=c++20 -O3 audit.cpp -o /tmp/snake-three-audit
+          /tmp/snake-three-faces > /tmp/snake-three-faces.txt
+          /tmp/snake-three-audit > /tmp/snake-three-audit.txt
+          cmp /tmp/snake-three-faces.txt /tmp/snake-three-audit.txt
+          wc -l /tmp/snake-three-audit.txt
+          sha256sum /tmp/snake-three-audit.txt
+          
+          /tmp/snake-three-audit --kernels > /tmp/snake-three-kernels.txt
+          python3 -B - <<'PY'
+          from pathlib import Path
+          from model import sos_entries
+          
+          expected = []
+          for k in range(5):
+              for complement in range(2):
+                  for i, j, coefficients in sos_entries(k, complement):
+                      for variable, value in sorted(coefficients.items()):
+                          if value:
+                              expected.append(f"{k} {complement} {i} {j} {variable} {value}")
+          actual = Path("/tmp/snake-three-kernels.txt").read_text().splitlines()
+          if actual != expected:
+              raise RuntimeError("matrix coefficient disagreement")
+          print(f"{len(actual)} matrix coefficients agree")
+          PY
